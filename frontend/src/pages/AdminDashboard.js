@@ -16,6 +16,7 @@ const AdminDashboard = () => {
     subject: "",
     department: "",
     year: "",
+    type: "paper",
     file: null,
   })
 
@@ -80,6 +81,7 @@ const AdminDashboard = () => {
     formData.append("subject", uploadForm.subject)
     formData.append("department", uploadForm.department)
     formData.append("year", uploadForm.year)
+    formData.append("type", uploadForm.type)
 
     try {
       setUploading(true)
@@ -97,6 +99,7 @@ const AdminDashboard = () => {
           subject: "",
           department: "",
           year: "",
+          type: "paper",
           file: null,
         })
         // Reset file input
@@ -165,7 +168,14 @@ const AdminDashboard = () => {
         )}
 
         <form onSubmit={handleUpload} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
+              <select name="type" value={uploadForm.type} onChange={handleInputChange} className="input-field" required>
+                <option value="paper">📄 Question Paper</option>
+                <option value="note">📝 Notes</option>
+              </select>
+            </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Subject</label>
               <input

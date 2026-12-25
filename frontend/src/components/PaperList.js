@@ -1,10 +1,7 @@
-"use client"
-
-import { Download, Calendar, BookOpen, Trash2 } from "lucide-react"
+import { Download, Calendar, BookOpen, Trash2, FileText } from "lucide-react"
 
 const PaperList = ({ papers, onDelete, showDeleteButton = false }) => {
   const handleDownload = (paper) => {
-    // Create download link
     const link = document.createElement("a")
     link.href = `http://localhost:5000${paper.filePath}`
     link.download = paper.fileName
@@ -16,10 +13,10 @@ const PaperList = ({ papers, onDelete, showDeleteButton = false }) => {
 
   if (!papers || papers.length === 0) {
     return (
-      <div className="text-center py-12">
-        <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500 text-lg">No question papers found</p>
-        <p className="text-gray-400 text-sm">Try adjusting your search criteria</p>
+      <div className="text-center py-16">
+        <BookOpen className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+        <p className="text-gray-500 text-lg">Nothing here yet</p>
+        <p className="text-gray-400 text-sm">No files have been uploaded for this selection</p>
       </div>
     )
   }
@@ -28,41 +25,58 @@ const PaperList = ({ papers, onDelete, showDeleteButton = false }) => {
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {papers.map((paper) => (
         <div key={paper._id} className="card p-6 hover:shadow-lg transition-shadow">
-          <div className="flex items-start justify-between mb-4">
+          <div className="flex items-start justify-between mb-3">
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">{paper.subject}</h3>
-              <div className="flex items-center text-sm text-gray-600 mb-1">
-                <Calendar className="h-4 w-4 mr-1" />
-                <span>Year: {paper.year}</span>
-              </div>
-              <div className="text-sm text-gray-600">
-                <span className="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+              {/* Type badge */}
+              <span
+                className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full mb-2 ${
+                  paper.type === "note"
+                    ? "bg-green-100 text-green-700"
+                    : "bg-blue-100 text-blue-700"
+                }`}
+              >
+                {paper.type === "note" ? (
+                  <><FileText className="h-3 w-3" /> Notes</>
+                ) : (
+                  <><BookOpen className="h-3 w-3" /> Question Paper</>
+                )}
+              </span>
+              <h3 className="text-base font-semibold text-gray-800 mb-1">{paper.subject}</h3>
+              <div className="flex items-center text-sm text-gray-500 gap-3">
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" /> {paper.year}
+                </span>
+                <span className="inline-block bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs">
                   {paper.department}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
-            <button onClick={() => handleDownload(paper)} className="btn-primary text-sm">
-              <Download className="h-4 w-4 mr-2" />
-              <span>Download</span>
+          {paper.description && (
+            <p className="text-xs text-gray-500 mb-3 line-clamp-2">{paper.description}</p>
+          )}
+
+          <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+            <button onClick={() => handleDownload(paper)} className="btn-primary text-sm py-1.5">
+              <Download className="h-4 w-4 mr-1" />
+              Download
             </button>
 
             {showDeleteButton && onDelete && (
               <button
                 onClick={() => onDelete(paper._id)}
-                className="flex items-center space-x-1 text-red-600 hover:text-red-700 p-2 rounded-md transition-colors"
-                title="Delete Paper"
+                className="text-red-500 hover:text-red-700 p-1.5 rounded transition-colors"
+                title="Delete"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="mt-3 pt-3 border-t border-gray-200">
-            <p className="text-xs text-gray-500">Uploaded: {new Date(paper.uploadDate).toLocaleDateString()}</p>
-          </div>
+          <p className="text-xs text-gray-400 mt-2">
+            Uploaded {new Date(paper.createdAt).toLocaleDateString()}
+          </p>
         </div>
       ))}
     </div>

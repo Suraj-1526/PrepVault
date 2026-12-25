@@ -71,6 +71,12 @@ const paperSchema = new mongoose.Schema(
       type: String,
       maxlength: [500, "Description cannot exceed 500 characters"],
     },
+    type: {
+      type: String,
+      enum: ["paper", "note"],
+      default: "paper",
+      required: true,
+    },
   },
   {
     timestamps: true,

@@ -9,29 +9,54 @@ const path = require("path")
 
 const router = express.Router()
 
+// @route   GET /api/papers/browse
+// @desc    Get year/department/subject tree for drill-down navigation
+// @access  Private
+router.get("/browse", auth, async (req, res) => {
+  try {
+    const { year, department } = req.query
+
+    if (!year) {
+      const years = await Paper.distinct("year", { isActive: true })
+      return res.json({ success: true, years: years.sort((a, b) => b - a) })
+    }
+
+    if (year && !department) {
+      const departments = await Paper.distinct("department", {
+        isActive: true,
+        year: Number.parseInt(year),
+      })
+      return res.json({ success: true, departments: departments.sort() })
+    }
+
+    const subjects = await Paper.distinct("subject", {
+      isActive: true,
+      year: Number.parseInt(year),
+      department,
+    })
+    return res.json({ success: true, subjects: subjects.sort() })
+  } catch (error) {
+    console.error("Browse error:", error)
+    res.status(500).json({ success: false, message: "Server error" })
+  }
+})
+
 // @route   GET /api/papers
 // @desc    Get all papers with filtering
 // @access  Private
 router.get("/", auth, async (req, res) => {
   try {
-    const { department, year, search, page = 1, limit = 10 } = req.query
+    const { department, year, subject, type, search, page = 1, limit = 50 } = req.query
 
     // Build query
     const query = { isActive: true }
 
-    if (department) {
-      query.department = department
-    }
+    if (department) query.department = department
+    if (year) query.year = Number.parseInt(year)
+    if (subject) query.subject = subject
+    if (type) query.type = type
+    if (search) query.subject = { $regex: search, $options: "i" }
 
-    if (year) {
-      query.year = Number.parseInt(year)
-    }
-
-    if (search) {
-      query.subject = { $regex: search, $options: "i" }
-    }
-
-    // Execute query with pagination
     const papers = await Paper.find(query)
       .populate("uploadedBy", "name")
       .sort({ createdAt: -1 })
@@ -119,7 +144,7 @@ router.post(
         })
       }
 
-      const { subject, department, year, description, tags } = req.body
+      const { subject, department, year, description, tags, type } = req.body
 
       // Create new paper
       const paper = new Paper({
@@ -133,6 +158,7 @@ router.post(
         uploadedBy: req.user._id,
         description,
         tags: tags ? tags.split(",").map((tag) => tag.trim()) : [],
+        type: type || "paper",
       })
 
       await paper.save()
