@@ -3,7 +3,7 @@ import { Download, Calendar, BookOpen, Trash2, FileText } from "lucide-react"
 const PaperList = ({ papers, onDelete, showDeleteButton = false }) => {
   const handleDownload = (paper) => {
     const link = document.createElement("a")
-    link.href = `http://localhost:5000${paper.filePath}`
+    link.href = `${process.env.REACT_APP_API_URL?.replace("/api", "") || "http://localhost:5000"}${paper.filePath}`
     link.download = paper.fileName
     link.target = "_blank"
     document.body.appendChild(link)

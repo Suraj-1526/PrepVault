@@ -90,6 +90,46 @@ router.get("/", auth, async (req, res) => {
   }
 })
 
+// @route   GET /api/papers/stats/overview
+// @desc    Get papers statistics
+// @access  Admin only
+router.get("/stats/overview", adminAuth, async (req, res) => {
+  try {
+    const totalPapers = await Paper.countDocuments({ isActive: true })
+    const totalDownloads = await Paper.aggregate([
+      { $match: { isActive: true } },
+      { $group: { _id: null, total: { $sum: "$downloadCount" } } },
+    ])
+
+    const papersByDepartment = await Paper.aggregate([
+      { $match: { isActive: true } },
+      { $group: { _id: "$department", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ])
+
+    const recentUploads = await Paper.find({ isActive: true })
+      .populate("uploadedBy", "name")
+      .sort({ createdAt: -1 })
+      .limit(5)
+
+    res.json({
+      success: true,
+      stats: {
+        totalPapers,
+        totalDownloads: totalDownloads[0]?.total || 0,
+        papersByDepartment,
+        recentUploads,
+      },
+    })
+  } catch (error) {
+    console.error("Get stats error:", error)
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    })
+  }
+})
+
 // @route   GET /api/papers/:id
 // @desc    Get single paper
 // @access  Private
@@ -260,46 +300,6 @@ router.post("/:id/download", auth, async (req, res) => {
     })
   } catch (error) {
     console.error("Download tracking error:", error)
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    })
-  }
-})
-
-// @route   GET /api/papers/stats/overview
-// @desc    Get papers statistics
-// @access  Admin only
-router.get("/stats/overview", adminAuth, async (req, res) => {
-  try {
-    const totalPapers = await Paper.countDocuments({ isActive: true })
-    const totalDownloads = await Paper.aggregate([
-      { $match: { isActive: true } },
-      { $group: { _id: null, total: { $sum: "$downloadCount" } } },
-    ])
-
-    const papersByDepartment = await Paper.aggregate([
-      { $match: { isActive: true } },
-      { $group: { _id: "$department", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-    ])
-
-    const recentUploads = await Paper.find({ isActive: true })
-      .populate("uploadedBy", "name")
-      .sort({ createdAt: -1 })
-      .limit(5)
-
-    res.json({
-      success: true,
-      stats: {
-        totalPapers,
-        totalDownloads: totalDownloads[0]?.total || 0,
-        papersByDepartment,
-        recentUploads,
-      },
-    })
-  } catch (error) {
-    console.error("Get stats error:", error)
     res.status(500).json({
       success: false,
       message: "Server error",

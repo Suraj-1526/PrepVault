@@ -8,7 +8,7 @@ const router = express.Router()
 
 // Generate JWT token
 const generateToken = (userId) => {
-  return jwt.sign({ id: userId }, process.env.JWT_SECRET || "your-secret-key", {
+  return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || "7d",
   })
 }
@@ -52,7 +52,7 @@ router.post(
         name,
         department,
         password,
-        role: id === "admin" ? "admin" : "student", // Make admin if ID is 'admin'
+        role: "student",
       })
 
       await user.save()

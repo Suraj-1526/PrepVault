@@ -12,7 +12,7 @@ const auth = async (req, res, next) => {
       })
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key")
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
     const user = await User.findById(decoded.id).select("-password")
 
     if (!user || !user.isActive) {
@@ -32,24 +32,16 @@ const auth = async (req, res, next) => {
   }
 }
 
-const adminAuth = async (req, res, next) => {
-  try {
-    await auth(req, res, () => {})
-
-    if (req.user.role !== "admin") {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied. Admin privileges required.",
-      })
+const adminAuth = (req, res, next) => {
+  auth(req, res, () => {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." })
     }
-
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ success: false, message: "Access denied. Admin privileges required." })
+    }
     next()
-  } catch (error) {
-    res.status(401).json({
-      success: false,
-      message: "Authentication failed.",
-    })
-  }
+  })
 }
 
 module.exports = { auth, adminAuth }
