@@ -26,3 +26,7 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Local reference PDFs (documentation, not part of the app)
+*.pdf
+!backend/uploads/*.pdf

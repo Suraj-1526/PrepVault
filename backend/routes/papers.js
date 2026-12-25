@@ -54,7 +54,14 @@ router.get("/", auth, async (req, res) => {
     if (department) query.department = department
     if (year) query.year = Number.parseInt(year)
     if (subject) query.subject = subject
-    if (type) query.type = type
+    if (type) {
+      // Papers without the type field stored are treated as "paper" (backward compat)
+      if (type === "paper") {
+        query.$or = [{ type: "paper" }, { type: { $exists: false } }]
+      } else {
+        query.type = type
+      }
+    }
     if (search) query.subject = { $regex: search, $options: "i" }
 
     const papers = await Paper.find(query)
