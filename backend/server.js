@@ -47,9 +47,11 @@ app.use(morgan("combined"))
 // Static files (for uploaded PDFs)
 app.use("/uploads", express.static("uploads"))
 
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/question-paper-portal"
+
 // Database connection
 mongoose
-  .connect(process.env.MONGODB_URI || "mongodb://localhost:27017/question-paper-portal", {
+  .connect(MONGODB_URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
@@ -86,7 +88,8 @@ const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`)
   console.log(`📱 Frontend URL: ${process.env.FRONTEND_URL || "http://localhost:3000"}`)
-  console.log(`🗄️  Database: ${process.env.MONGODB_URI || "mongodb://localhost:27017/question-paper-portal"}`)
+  // hide the username and password if the connection string has them
+  console.log(`🗄️  Database: ${MONGODB_URI.replace(/\/\/[^@/]+@/, "//***@")}`)
 })
 
 module.exports = app
