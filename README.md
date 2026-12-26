@@ -91,3 +91,7 @@ Default credentials after seeding:
 ## Environment Variables
 
 See `backend/.env.example` for all required variables. Never commit your `.env` file.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
